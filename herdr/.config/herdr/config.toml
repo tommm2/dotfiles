@@ -11,6 +11,10 @@ tab_bar_right = [
   { type = "command", command = "~/dotfiles/scripts/codex-usage.sh", interval_seconds = 30, timeout_seconds = 3 },
 ]
 tab_bar_right_separator = " · "
+agent_panel_sort = "priority"
+
+[ui.toast]
+delivery = "system"
 
 [keys]
 prefix = "ctrl+s"

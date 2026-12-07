@@ -75,7 +75,6 @@ quick-terminal-animation-duration = 0.12
 
 # Keybindings
 keybind = super+r=reload_config
-keybind = shift+enter=text:\n
 keybind = super+shift+t=new_tab
 keybind = super+shift+n=new_window
 keybind = super+w=close_surface

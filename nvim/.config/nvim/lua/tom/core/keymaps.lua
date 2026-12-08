@@ -51,17 +51,21 @@ map("n", "<leader>gh", ":0Gclog<CR>", opt("Git file History"))
 map("n", "<leader>gw", ":Telescope git_worktree git_worktrees<CR>", opt("Git Switch Worktree"))
 map("n", "<leader>gW", ":Telescope git_worktree create_git_worktree<CR>", opt("Git Create Worktree"))
 
--- Ctrl+hjkl moves between nvim windows; at the edge it hands off to herdr.
 for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
 	map("n", "<C-" .. key .. ">", function()
 		local from = vim.api.nvim_get_current_win()
 		vim.cmd.wincmd(key)
+		if from ~= vim.api.nvim_get_current_win() then
+			return
+		end
 		local pane = vim.env.HERDR_PANE_ID
-		if from == vim.api.nvim_get_current_win() and pane then
+		if pane then
 			vim.fn.jobstart(
 				{ vim.env.HERDR_BIN_PATH or "herdr", "pane", "focus", "--pane", pane, "--direction", dir },
 				{ detach = true }
 			)
+		elseif vim.env.REX_BLOCK then
+			vim.fn.jobstart({ "rex", "focus", dir }, { detach = true })
 		end
 	end, opt("Window/pane " .. dir))
 end

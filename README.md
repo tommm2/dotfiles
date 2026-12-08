@@ -1,6 +1,6 @@
 # Tom's Dotfiles
 
-Personal development environment: Zsh, Neovim, Starship, Ghostty and Herdr. The primary platform is macOS; `.zshrc` also supports WSL.
+Personal development environment: Zsh, Neovim, Starship, Ghostty, Herdr and Rex. The primary platform is macOS; `.zshrc` also supports WSL.
 
 This document is written so that a person or an AI agent can follow it to install everything. AI agents: read "Rules for AI agents" first, then run "Installation" in order.
 
@@ -24,6 +24,7 @@ The repo is expected at `~/dotfiles`. Paths in the Herdr config point at `~/dotf
 | `nvim/.config/nvim/` | `~/.config/nvim` | `stow nvim` | Neovim; plugins managed by lazy.nvim |
 | `ghostty/.config/ghostty/` | `~/.config/ghostty` | `stow ghostty` | Ghostty terminal |
 | `herdr/.config/herdr/config.toml` | `~/.config/herdr/config.toml` | `stow herdr` | Herdr terminal multiplexer |
+| `rex/.config/rex/init.lua` | `~/.config/rex/init.lua` | `stow rex` | Rex terminal multiplexer |
 | `claude/.claude/skills/<name>/` | `~/.claude/skills/<name>` | `stow claude` | Personal Claude Code skills |
 | `claude/.claude/statusline.sh` | `~/.claude/statusline.sh` | `stow claude` | Claude Code status line |
 | `claude/.config/caveman/config.json` | `~/.config/caveman/config.json` | `stow claude` | Default mode for the caveman plugin |
@@ -32,7 +33,7 @@ The repo is expected at `~/dotfiles`. Paths in the Herdr config point at `~/dotf
 | `scripts/` | Not linked; called as `~/dotfiles/scripts/...` | — | Scripts used by Herdr |
 | `Brewfile` | Not linked | `brew bundle` | Homebrew package list |
 
-`nvim`, `ghostty`, `herdr`, `claude` and `codex` are GNU Stow packages: the tree inside each one mirrors its location under `$HOME`. The repo root is not a stow package. Do not run `stow .`, or `README.md` and `Brewfile` will be linked into `$HOME` as well.
+`nvim`, `ghostty`, `herdr`, `rex`, `claude` and `codex` are GNU Stow packages: the tree inside each one mirrors its location under `$HOME`. The repo root is not a stow package. Do not run `stow .`, or `README.md` and `Brewfile` will be linked into `$HOME` as well.
 
 `~/.config/herdr/` also holds runtime files (sockets, logs, `session.json`), so only `config.toml` is linked. When that directory already exists, stow links just the file.
 
@@ -81,6 +82,7 @@ The apt versions of `neovim`, `starship`, `eza`, `fzf`, `zoxide` and `pyenv` are
 | zinit | Nothing to do | `.zshrc` clones it into `~/.local/share/zinit/zinit.git` on first load |
 | nvm | Official install script from https://github.com/nvm-sh/nvm | `.zshrc` loads `~/.nvm/nvm.sh`. A Homebrew-installed nvm lives elsewhere and is not loaded |
 | Herdr | Follow https://herdr.dev | Binary goes in `~/.local/bin/herdr`; update later with `herdr update` |
+| Rex | Follow https://www.superlogical.com/rex/docs/installation | Not in the `Brewfile` |
 | Ghostty | macOS: download from https://ghostty.org | Not in the `Brewfile` |
 | Claude Code | Follow the official instructions | Used by the usage segment in the Herdr tab bar |
 | jq | Built in at `/usr/bin/jq` on macOS 15+; apt on WSL | Required by the scripts in `scripts/` |
@@ -89,16 +91,16 @@ The apt versions of `neovim`, `starship`, `eza`, `fzf`, `zoxide` and `pyenv` are
 
 ```bash
 cd ~/dotfiles
-mkdir -p ~/.config ~/.claude/skills ~/.codex/skills
+mkdir -p ~/.config/rex ~/.claude/skills ~/.codex/skills
 
 # If a target already exists, back it up first (see rule 2)
 ln -s ~/dotfiles/.zshrc ~/.zshrc
 ln -s ~/dotfiles/.config/starship.toml ~/.config/starship.toml
 
-stow -t ~ nvim ghostty herdr claude codex
+stow -t ~ nvim ghostty herdr rex claude codex
 ```
 
-On WSL without Ghostty, run `stow -t ~ nvim herdr claude codex` instead.
+On WSL without Ghostty and Rex, run `stow -t ~ nvim herdr claude codex` instead.
 
 ### 5. Machine-specific settings (optional)
 
@@ -142,25 +144,30 @@ nvim --headless "+Lazy! sync" +qa
 
 # If Herdr is running, reload its config
 herdr server reload-config
+
+# If Rex is running, reload its config
+rex config reload
 ```
 
 ## Verification
 
 ```bash
-ls -l ~/.zshrc ~/.config/starship.toml ~/.config/nvim ~/.config/ghostty ~/.config/herdr/config.toml
+ls -l ~/.zshrc ~/.config/starship.toml ~/.config/nvim ~/.config/ghostty ~/.config/herdr/config.toml ~/.config/rex/init.lua
 ls -l ~/.claude/skills ~/.codex/skills ~/.codex/AGENTS.md
 zsh -n ~/.zshrc && echo "zshrc syntax ok"
 zsh -ic 'whence -w z prompt_starship_precmd fzf-history-widget'
 nvim --headless "+lua print(vim.fn.maparg('<C-l>','n',false,true).desc)" +qa
 herdr config check
+rex config check
 ```
 
 Expected results:
 
-- All five paths are symlinks into `~/dotfiles/...`, and each skill under `claude/.claude/skills/` appears in `~/.claude/skills` as a symlink into `~/dotfiles/claude/...`.
+- All six paths are symlinks into `~/dotfiles/...`, and each skill under `claude/.claude/skills/` appears in `~/.claude/skills` as a symlink into `~/dotfiles/claude/...`.
 - `whence` reports `function` for all three names.
 - Neovim prints `Window/pane right`.
 - `herdr config check` prints `config: ok`.
+- `rex config check` exits 0 with no error or warning lines. Run it inside a Rex terminal, where `rex` is on `PATH`.
 
 ## Components
 
@@ -176,7 +183,7 @@ Expected results:
 
 - `init.lua` loads `tom.core` (options, keymaps, autocmds) and then `tom.lazy` (plugins).
 - Plugin specs live in `lua/tom/plugins/`; versions are pinned in `lazy-lock.json`.
-- `Ctrl+h/j/k/l` moves between Neovim windows. At the edge window, it hands off to Herdr to move pane focus.
+- `Ctrl+h/j/k/l` moves between Neovim windows. At the edge window, it hands off to Herdr or Rex to move pane focus.
 
 ### Herdr (`herdr/` and `scripts/`)
 
@@ -186,6 +193,13 @@ Expected results:
   - `scripts/claude-usage.sh` reads `~/.cache/ai-usage/claude.json`. That cache is written by the Claude Code status line script `claude/.claude/statusline.sh`. Without a running Claude Code session, the cache goes stale after 10 minutes and the segment is empty.
   - `scripts/codex-usage.sh` reads the Codex session logs. Without Codex, the segment is empty.
 - Theme: rose-pine.
+
+### Rex (`rex/`)
+
+- Uses the same `Ctrl+s` prefix and pane keys as Herdr. `prefix+n` creates a session. Press `Ctrl+s` twice to send it to the program in the pane.
+- `Ctrl+h/j/k/l` is handled by a Lua function in `init.lua`. When the focused pane runs vim or nvim, the key is sent to the editor; otherwise Rex's pane focus moves.
+- `Cmd+r` reloads the config and `Cmd+Shift+t` opens a new tab. Both replace Rex defaults.
+- Theme and font are set in the Rex app and are not tracked here.
 
 ### Ghostty (`ghostty/`)
 

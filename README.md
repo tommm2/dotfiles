@@ -25,6 +25,7 @@ The repo is expected at `~/dotfiles`. Paths in the Herdr config point at `~/dotf
 | `ghostty/.config/ghostty/` | `~/.config/ghostty` | `stow ghostty` | Ghostty terminal |
 | `herdr/.config/herdr/config.toml` | `~/.config/herdr/config.toml` | `stow herdr` | Herdr terminal multiplexer |
 | `rex/.config/rex/init.lua` | `~/.config/rex/init.lua` | `stow rex` | Rex terminal multiplexer |
+| `rex/.config/rex/themes/` | `~/.config/rex/themes` | `stow rex` | Rex theme files, imported by hand |
 | `claude/.claude/skills/<name>/` | `~/.claude/skills/<name>` | `stow claude` | Personal Claude Code skills |
 | `claude/.claude/statusline.sh` | `~/.claude/statusline.sh` | `stow claude` | Claude Code status line |
 | `claude/.config/caveman/config.json` | `~/.config/caveman/config.json` | `stow claude` | Default mode for the caveman plugin |
@@ -196,10 +197,11 @@ Expected results:
 
 ### Rex (`rex/`)
 
-- Uses the same `Ctrl+s` prefix and pane keys as Herdr. `prefix+n` creates a session. Press `Ctrl+s` twice to send it to the program in the pane.
+- Uses the same `Ctrl+s` prefix and keys as Herdr, including the Herdr defaults that have a Rex equivalent. A Herdr workspace maps to a Rex session: `prefix+n` creates one and `prefix+w` switches. Press `Ctrl+s` twice to send it to the program in the pane.
 - `Ctrl+h/j/k/l` is handled by a Lua function in `init.lua`. When the focused pane runs vim or nvim, the key is sent to the editor; otherwise Rex's pane focus moves.
 - `Cmd+r` reloads the config and `Cmd+Shift+t` opens a new tab. Both replace Rex defaults.
-- Theme and font are set in the Rex app and are not tracked here.
+- Theme: `themes/rose-pine` has the same colors as the Ghostty config. Rex does not load it from `init.lua`; import it once per machine in Settings > Themes > Import Theme.
+- The font is set in the Rex app and is not tracked here.
 
 ### Ghostty (`ghostty/`)
 
